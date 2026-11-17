@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Menu, Phone, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -17,6 +18,10 @@ const navLinks = [
 
 export function Header() {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+
+  // The /demo page brings its own sticky tab bar.
+  if (pathname?.startsWith("/demo")) return null;
 
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-brand-ink/95 backdrop-blur supports-[backdrop-filter]:bg-brand-ink/80">

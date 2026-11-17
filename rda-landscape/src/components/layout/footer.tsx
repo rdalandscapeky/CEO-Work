@@ -47,18 +47,18 @@ export function Footer() {
         </div>
 
         <div className="flex flex-col gap-2 text-sm">
-          <a href="#services" className="hover:text-white">
+          <Link href="/#services" className="hover:text-white">
             Services
-          </a>
-          <a href="#gallery" className="hover:text-white">
+          </Link>
+          <Link href="/#gallery" className="hover:text-white">
             Gallery
-          </a>
-          <a href="#reviews" className="hover:text-white">
+          </Link>
+          <Link href="/#reviews" className="hover:text-white">
             Reviews
-          </a>
-          <a href="#quote" className="hover:text-white">
+          </Link>
+          <Link href="/#quote" className="hover:text-white">
             Get a Free Quote
-          </a>
+          </Link>
         </div>
       </div>
 

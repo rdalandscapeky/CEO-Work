@@ -15,6 +15,22 @@ interface Window {
  * this exists to blunt scripted abuse, not to be a precise quota system.
  */
 export async function checkRateLimit(key: string): Promise<{ allowed: boolean; remaining: number }> {
+  try {
+    return await checkRateLimitInner(key);
+  } catch (err) {
+    // Blobs only exists on Netlify. When it isn't configured at all (local
+    // dev / `next start`), let requests through so the site can be tested.
+    // Any other storage error is rethrown so the limit can't be bypassed.
+    // (@netlify/blobs doesn't export the class, but it sets this name.)
+    if (err instanceof Error && err.name === "MissingBlobsEnvironmentError") {
+      console.warn("rate-limit: Netlify Blobs not configured; limiter disabled");
+      return { allowed: true, remaining: 0 };
+    }
+    throw err;
+  }
+}
+
+async function checkRateLimitInner(key: string): Promise<{ allowed: boolean; remaining: number }> {
   const store = getStore("rate-limits");
   const now = Date.now();
   const existing = await store.get(key, { type: "json" }) as Window | null;
