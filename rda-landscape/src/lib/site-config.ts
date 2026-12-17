@@ -1,6 +1,6 @@
 export const siteConfig = {
   name: "RDA Landscape",
-  legalName: "Ryland Adams Landscaping",
+  legalName: "RDA Landscape LLC",
   owner: "Ryland Adams",
   tagline: "Landscaping, Lawn Care & Exterior Property Services",
   serviceArea: "Louisville and surrounding areas",
