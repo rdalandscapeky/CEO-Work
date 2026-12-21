@@ -19,6 +19,10 @@ import {
 } from "@/lib/sms-consent";
 import type { QuoteEstimate } from "@/lib/pricing";
 
+// Netlify rejects a whole submission over 8 MB; this leaves room for the text
+// fields and encoding overhead.
+const MAX_FORM_PHOTO_BYTES = 7.5 * 1024 * 1024;
+
 interface ApiResponse {
   estimate?: QuoteEstimate;
   disclaimer?: string;
@@ -133,10 +137,24 @@ export function QuoteTool() {
         `$${data.estimate.low}–$${data.estimate.high}`,
       );
     }
-    files.forEach((file) => netlifyData.append("photos", file));
+    // Netlify keeps one file per field. Photos that would push the request over
+    // the limit are left out so the lead and consent record still arrive.
+    let photoBytes = 0;
+    let attached = 0;
+    for (const file of files) {
+      if (photoBytes + file.size > MAX_FORM_PHOTO_BYTES) continue;
+      photoBytes += file.size;
+      netlifyData.append(`photo_${++attached}`, file);
+    }
+    netlifyData.append("photo_count", `${attached} of ${files.length} attached`);
 
     try {
-      await fetch("/", { method: "POST", body: netlifyData });
+      // Must target the static form file: on this Next.js runtime a POST to "/"
+      // never reaches Netlify Forms.
+      await fetch("/form-definitions.html", {
+        method: "POST",
+        body: netlifyData,
+      });
     } catch {
       // Lead was already captured by /api/quote's response to the user;
       // losing the Netlify Forms copy isn't worth failing the request over.
