@@ -9,7 +9,7 @@ export function BeforeAfter({ before, after, caption }: { before: string; after:
   const [split, setSplit] = useState(50);
   const sizes = "(min-width: 768px) 560px, 95vw";
   return (
-    <figure>
+    <figure className="reveal">
       <div className="relative aspect-4/3 overflow-hidden has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-brand-gold">
         <Image src={after} alt={`After: ${caption}`} fill sizes={sizes} className="object-cover" />
         <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}>

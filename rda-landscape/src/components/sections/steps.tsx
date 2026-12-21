@@ -11,7 +11,7 @@ export function Steps() {
         <h2 id="steps-title" className="font-serif text-5xl font-extrabold sm:text-6xl">How it works</h2>
         <ol className="mt-8 grid gap-6 md:grid-cols-3">
           {steps.map((step, i) => (
-            <li key={step.title} className="border-t-4 border-brand-ink pt-4">
+            <li key={step.title} className="reveal border-t-4 border-brand-ink pt-4">
               <span aria-hidden className="font-serif text-7xl font-extrabold">{i + 1}</span>
               <h3 className="font-serif text-3xl font-extrabold uppercase">{step.title}</h3>
               <p className="mt-2 font-medium">{step.text}</p>

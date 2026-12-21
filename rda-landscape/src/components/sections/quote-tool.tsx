@@ -29,7 +29,13 @@ interface ApiResponse {
   disclaimer?: string;
 }
 
-export function QuoteTool({ initialService }: { initialService?: string }) {
+export function QuoteTool({
+  initialService,
+  headingLevel: Heading = "h2",
+}: {
+  initialService?: string;
+  headingLevel?: "h1" | "h2";
+}) {
   const [selectedServices, setSelectedServices] = useState<string[]>(
     initialService ? [initialService] : [],
   );
@@ -161,9 +167,9 @@ export function QuoteTool({ initialService }: { initialService?: string }) {
     <section id="quote" className="bg-brand-forest px-4 py-20 sm:px-6">
       <div className="mx-auto grid max-w-6xl items-start gap-10 lg:grid-cols-[1fr_1.4fr]">
         <div className="text-white lg:sticky lg:top-24">
-          <h2 className="font-serif text-6xl font-extrabold sm:text-7xl">
+          <Heading className="font-serif text-6xl font-extrabold sm:text-7xl">
             Get your <span className="text-brand-gold">free quote</span>
-          </h2>
+          </Heading>
           <p className="mt-4 max-w-md text-lg text-white/85">
             Pick what you need and leave your number. Photos are optional and help us price it.
           </p>
@@ -330,7 +336,8 @@ export function QuoteTool({ initialService }: { initialService?: string }) {
                 type="submit"
                 size="lg"
                 disabled={status === "loading"}
-                className="h-14 bg-brand-gold text-base font-bold text-brand-ink hover:bg-brand-gold-light"
+                variant="ghost"
+                className="btn btn-gold h-14 rounded-none text-base hover:bg-brand-gold hover:text-brand-ink"
               >
                 {status === "loading" ? (
                   <>

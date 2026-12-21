@@ -9,11 +9,11 @@ import { hasReviews } from "@/components/sections/reviews";
 import { siteConfig } from "@/lib/site-config";
 
 const navLinks = [
-  { href: "/#services", label: "Services" },
-  { href: "/#gallery", label: "Gallery" },
-  { href: "/#about", label: "About" },
+  { href: "/services", label: "Services" },
+  { href: "/gallery", label: "Gallery" },
+  { href: "/about", label: "About" },
   ...(hasReviews ? [{ href: "/#reviews", label: "Reviews" }] : []),
-  { href: "/#faq", label: "FAQ" },
+  { href: "/contact", label: "Contact" },
 ];
 
 export function Header() {
@@ -34,7 +34,7 @@ export function Header() {
             <a
               key={link.href}
               href={link.href}
-              className="text-sm font-medium text-white/80 transition-colors hover:text-white"
+              className="relative py-2 text-sm font-medium text-white/85 after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-left after:scale-x-0 after:bg-brand-gold after:transition-transform hover:text-white hover:after:scale-x-100"
             >
               {link.label}
             </a>
@@ -49,16 +49,17 @@ export function Header() {
             <Phone className="size-4" />
             {siteConfig.phone}
           </a>
-          <Button asChild className="bg-brand-gold text-brand-ink hover:bg-brand-gold-light">
-            <Link href="/#quote">Get a Free Quote</Link>
-          </Button>
+          <Link href="/#quote" className="btn btn-gold btn-sm">
+            Get a Free Quote
+          </Link>
         </div>
 
         <button
           type="button"
           aria-label={open ? "Close menu" : "Open menu"}
           onClick={() => setOpen((v) => !v)}
-          className="text-white md:hidden"
+          aria-expanded={open}
+          className="-mr-2 flex size-11 items-center justify-center text-white md:hidden"
         >
           {open ? <X className="size-6" /> : <Menu className="size-6" />}
         </button>
@@ -72,7 +73,7 @@ export function Header() {
                 key={link.href}
                 href={link.href}
                 onClick={() => setOpen(false)}
-                className="text-sm font-medium text-white/80 hover:text-white"
+                className="py-2 text-base font-medium text-white/85 hover:text-white"
               >
                 {link.label}
               </a>

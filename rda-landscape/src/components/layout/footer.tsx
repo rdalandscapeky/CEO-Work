@@ -49,10 +49,10 @@ export function Footer() {
         </div>
 
         <div className="flex flex-col gap-2 text-sm">
-          <Link href="/#services" className="hover:text-white">
+          <Link href="/services" className="hover:text-white">
             Services
           </Link>
-          <Link href="/#gallery" className="hover:text-white">
+          <Link href="/gallery" className="hover:text-white">
             Gallery
           </Link>
           {hasReviews && (
@@ -60,7 +60,10 @@ export function Footer() {
               Reviews
             </Link>
           )}
-          <Link href="/#quote" className="hover:text-white">
+          <Link href="/about" className="hover:text-white">
+            About
+          </Link>
+          <Link href="/contact" className="hover:text-white">
             Get a Free Quote
           </Link>
           <Link href="/privacy" className="hover:text-white">

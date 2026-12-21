@@ -27,7 +27,7 @@ export function Services() {
             const image = serviceImage(service.slug);
             const span = i === 0 ? "md:col-span-2" : i === 5 ? "md:col-span-3" : "";
             return (
-              <li key={service.slug} className={cn(span)}>
+              <li key={service.slug} className={cn("reveal", span)}>
                 <Link
                   href={`/services/${service.slug}`}
                   className="group relative isolate flex h-full min-h-72 flex-col justify-end overflow-hidden bg-brand-forest p-6 text-white"
@@ -46,7 +46,7 @@ export function Services() {
                       Book now — winter is here
                     </span>
                   )}
-                  <h3 className="font-serif text-4xl font-extrabold uppercase">{service.name}</h3>
+                  <h3 className="font-serif text-4xl font-extrabold uppercase md:text-3xl lg:text-4xl">{service.name}</h3>
                   <p className="mt-1 max-w-md text-white/85">{service.summary}</p>
                 </Link>
               </li>

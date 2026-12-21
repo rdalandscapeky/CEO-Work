@@ -207,3 +207,99 @@
     transform: translateX(-50%);
   }
 }
+
+@layer components {
+  .btn {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    min-height: 3.5rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    overflow: hidden;
+    padding-inline: 1.75rem;
+    font-weight: 700;
+    border: 2px solid var(--brand-ink);
+    box-shadow: 5px 5px 0 var(--brand-ink);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: #fff;
+    transform: translateX(-130%) skewX(-18deg);
+    transition: transform 0.35s;
+  }
+  .btn:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 8px 8px 0 var(--brand-ink);
+  }
+  .btn:hover::before {
+    transform: translateX(0) skewX(0);
+  }
+  .btn:active {
+    transform: translate(4px, 4px);
+    box-shadow: 0 0 0 var(--brand-ink);
+  }
+  .btn-gold {
+    background: var(--brand-gold);
+    color: var(--brand-ink);
+  }
+  .btn-line {
+    border-color: #fff;
+    color: #fff;
+    box-shadow: 5px 5px 0 var(--brand-gold);
+  }
+  .btn-line:hover {
+    color: var(--brand-ink);
+    box-shadow: 8px 8px 0 var(--brand-gold);
+  }
+  .btn-line:active {
+    box-shadow: 0 0 0 var(--brand-gold);
+  }
+  .btn-sm {
+    min-height: 2.5rem;
+    padding-inline: 1.1rem;
+    font-size: 0.875rem;
+    box-shadow: 3px 3px 0 #000;
+  }
+  .stripes {
+    background-image: repeating-linear-gradient(115deg, transparent 0 48px, rgb(255 255 255 / 0.035) 48px 96px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Transform only, so text paints immediately. */
+  .rise {
+    animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .btn::before {
+    transition: none;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(28px);
+  }
+}
+
+@keyframes reveal {
+  from {
+    transform: translateY(60px) scale(0.96);
+  }
+}
