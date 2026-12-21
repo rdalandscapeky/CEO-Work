@@ -4,6 +4,12 @@
  * real numbers before this tool goes live; nothing here should be treated
  * as a quote until then.
  */
+/**
+ * Keep false until the rates below are RDA Landscape's real ones. While false,
+ * visitors never see a price: the form just sends the request.
+ */
+export const PRICING_CONFIRMED = false;
+
 export const PRICING = {
   landscaping: {
     bedPrepPerSqFt: 1.25,

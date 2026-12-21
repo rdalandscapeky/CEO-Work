@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { LegalPage, LegalSection } from "@/components/layout/legal-page";
+import { PRICING_CONFIRMED } from "@/lib/pricing";
 import { siteConfig } from "@/lib/site-config";
 import { OFFER_PROMO_TEXTS } from "@/lib/sms-consent";
 
@@ -51,11 +52,13 @@ export default function PrivacyPage() {
             <li>To send offers by text, only if you separately agreed to them.</li>
           )}
         </ul>
-        <p>
-          Our instant quote tool uses an AI service to estimate measurements
-          from the photos you upload. Please don&rsquo;t include people or
-          private documents in your photos.
-        </p>
+        {PRICING_CONFIRMED && (
+          <p>
+            Our instant quote tool uses an AI service to estimate measurements
+            from the photos you upload. Please don&rsquo;t include people or
+            private documents in your photos.
+          </p>
+        )}
       </LegalSection>
 
       <LegalSection id="text-messages" title="Text messages">
@@ -82,7 +85,7 @@ export default function PrivacyPage() {
         <p>
           We do not sell your personal information. We share it only with
           service providers that help us run the business, such as website
-          hosting, form storage, AI photo analysis, customer records, and text
+          hosting, form storage, website analytics, AI photo analysis, customer records, and text
           message delivery, or when the law requires it.
         </p>
       </LegalSection>
