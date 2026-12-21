@@ -158,19 +158,22 @@ export function QuoteTool({ initialService }: { initialService?: string }) {
   }
 
   return (
-    <section id="quote" className="bg-brand-ink/5 px-4 py-20 sm:px-6">
-      <div className="mx-auto max-w-2xl">
-        <div className="mx-auto mb-10 max-w-2xl text-center">
-          <h2 className="font-serif text-3xl font-semibold tracking-tight sm:text-4xl">
-            Get your free quote
+    <section id="quote" className="bg-brand-forest px-4 py-20 sm:px-6">
+      <div className="mx-auto grid max-w-6xl items-start gap-10 lg:grid-cols-[1fr_1.4fr]">
+        <div className="text-white lg:sticky lg:top-24">
+          <h2 className="font-serif text-6xl font-extrabold sm:text-7xl">
+            Get your <span className="text-brand-gold">free quote</span>
           </h2>
-          <p className="mt-3 text-muted-foreground">
-            Pick what you need and leave your number. Photos are optional and
-            help us price it.
+          <p className="mt-4 max-w-md text-lg text-white/85">
+            Pick what you need and leave your number. Photos are optional and help us price it.
           </p>
+          <p className="mt-6 font-medium">Rather talk?</p>
+          <a href={siteConfig.phoneHref} className="font-serif text-4xl font-extrabold text-brand-gold underline underline-offset-4">
+            {siteConfig.phone}
+          </a>
         </div>
 
-        <Card className="relative overflow-hidden">
+        <Card className="border-0 border-t-8 border-t-brand-gold shadow-2xl">
           <CardContent>
             {sent ? (
               <div role="status" className="py-6 text-center">
@@ -195,11 +198,11 @@ export function QuoteTool({ initialService }: { initialService?: string }) {
 
               <fieldset className="flex flex-col gap-3">
                 <legend className="mb-3 text-sm font-medium">Which services do you need?</legend>
-                <div className="grid grid-cols-2 gap-x-3">
+                <div className="grid grid-cols-2 gap-2">
                   {services.map((service) => (
                     <label
                       key={service.slug}
-                      className="flex min-h-11 items-center gap-2 text-sm"
+                      className="flex min-h-12 cursor-pointer items-center gap-2 border-2 border-border px-3 text-sm font-medium has-[[data-state=checked]]:border-brand-forest has-[[data-state=checked]]:bg-brand-gold/25"
                     >
                       <Checkbox
                         checked={selectedServices.includes(service.slug)}
@@ -327,7 +330,7 @@ export function QuoteTool({ initialService }: { initialService?: string }) {
                 type="submit"
                 size="lg"
                 disabled={status === "loading"}
-                className="h-12 bg-brand-forest hover:bg-brand-forest-light"
+                className="h-14 bg-brand-gold text-base font-bold text-brand-ink hover:bg-brand-gold-light"
               >
                 {status === "loading" ? (
                   <>

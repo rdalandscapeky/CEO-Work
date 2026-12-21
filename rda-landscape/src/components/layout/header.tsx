@@ -20,11 +20,11 @@ export function Header() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-white/10 bg-brand-ink/95 backdrop-blur supports-[backdrop-filter]:bg-brand-ink/80">
+    <header className="sticky top-0 z-50 border-b-4 border-brand-gold bg-brand-ink/95 backdrop-blur supports-[backdrop-filter]:bg-brand-ink/80">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Link
           href="/"
-          className="font-serif text-xl font-semibold tracking-tight text-white"
+          className="font-serif text-3xl font-extrabold tracking-tight text-white uppercase"
         >
           RDA <span className="text-brand-gold-light">Landscape</span>
         </Link>

@@ -1,3 +1,5 @@
+import { Steps } from "@/components/sections/steps";
+import { Ticker } from "@/components/sections/ticker";
 import { Hero } from "@/components/sections/hero";
 import { Services } from "@/components/sections/services";
 import { Gallery } from "@/components/sections/gallery";
@@ -10,8 +12,10 @@ export default function Home() {
   return (
     <>
       <Hero />
+      <Ticker />
       <Services />
       <Gallery />
+      <Steps />
       <QuoteTool />
       <About />
       <Reviews />

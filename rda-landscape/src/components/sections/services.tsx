@@ -1,9 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 
 import { serviceIcons } from "@/components/service-icons";
-import { Badge } from "@/components/ui/badge";
 import { serviceImage } from "@/lib/service-images";
 import { services } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
@@ -17,43 +16,38 @@ export function Services() {
   );
 
   return (
-    <section id="services" className="bg-background px-6 py-20">
+    <section id="services" className="bg-background px-5 py-20 sm:px-6">
       <div className="mx-auto max-w-6xl">
-        <div className="mx-auto mb-10 max-w-2xl text-center">
-          <h2 className="font-serif text-3xl font-semibold tracking-tight sm:text-4xl">What we do</h2>
-          <p className="mt-3 text-muted-foreground">One crew, every job your property needs.</p>
-        </div>
-        <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {ordered.map((service) => {
+        <h2 className="font-serif text-5xl font-extrabold sm:text-7xl">
+          One crew.<br />Every job.
+        </h2>
+        <ul className="mt-10 grid gap-3 md:grid-cols-3">
+          {ordered.map((service, i) => {
             const Icon = serviceIcons[service.slug];
             const image = serviceImage(service.slug);
-            const highlight = snowSeason && service.slug === "snow-removal";
+            const span = i === 0 ? "md:col-span-2" : i === 5 ? "md:col-span-3" : "";
             return (
-              <li key={service.slug}>
+              <li key={service.slug} className={cn(span)}>
                 <Link
                   href={`/services/${service.slug}`}
-                  className={cn(
-                    "group flex h-full flex-col gap-3 rounded-xl border bg-card p-6 transition-shadow hover:shadow-md",
-                    highlight && "border-brand-gold shadow-[0_0_0_1px_var(--brand-gold)]",
-                  )}
+                  className="group relative isolate flex h-full min-h-72 flex-col justify-end overflow-hidden bg-brand-forest p-6 text-white"
                 >
-                  {image && (
-                    <span className="relative block aspect-3/2 overflow-hidden rounded-lg">
-                      <Image src={image} alt="" fill sizes="(min-width: 1024px) 340px, (min-width: 768px) 45vw, 90vw" className="object-cover" />
+                  {image ? (
+                    <>
+                      <Image src={image} alt="" fill sizes="(min-width: 768px) 100vw, 100vw" className="-z-20 object-cover transition-transform duration-500 motion-safe:group-hover:scale-105" />
+                      <span className="absolute inset-0 -z-10 bg-gradient-to-t from-brand-ink via-brand-ink/70 to-brand-ink/10" />
+                    </>
+                  ) : (
+                    <Icon aria-hidden strokeWidth={1} className="absolute -top-6 -right-6 -z-10 size-52 text-white/10 transition-transform duration-500 motion-safe:group-hover:rotate-12" />
+                  )}
+                  <ArrowUpRight aria-hidden className="absolute top-5 right-5 size-8 bg-brand-gold p-1.5 text-brand-ink" />
+                  {snowSeason && service.slug === "snow-removal" && (
+                    <span className="mb-3 self-start bg-brand-gold px-2 py-1 text-xs font-bold tracking-wide text-brand-ink uppercase">
+                      Book now — winter is here
                     </span>
                   )}
-                  <span className="flex items-center justify-between gap-2">
-                    <span className="flex size-11 items-center justify-center rounded-lg bg-brand-forest/10 text-brand-forest">
-                      <Icon aria-hidden className="size-5" />
-                    </span>
-                    {highlight && <Badge className="bg-brand-gold text-brand-ink">Book now — winter is here</Badge>}
-                  </span>
-                  <h3 className="text-xl font-semibold">{service.name}</h3>
-                  <p className="flex-1 text-muted-foreground">{service.summary}</p>
-                  <span className="flex items-center gap-1 text-sm font-medium text-brand-forest">
-                    {service.name} details
-                    <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-1" />
-                  </span>
+                  <h3 className="font-serif text-4xl font-extrabold uppercase">{service.name}</h3>
+                  <p className="mt-1 max-w-md text-white/85">{service.summary}</p>
                 </Link>
               </li>
             );

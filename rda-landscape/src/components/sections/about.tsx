@@ -6,7 +6,7 @@ export function About() {
   return (
     <section id="about" className="bg-background px-6 py-24">
       <div className="mx-auto grid max-w-6xl items-center gap-12 md:grid-cols-2">
-        <div className="relative aspect-square w-full max-w-md overflow-hidden rounded-2xl border border-border md:mx-0">
+        <div className="relative aspect-square w-full max-w-md overflow-hidden border-8 border-white shadow-[16px_16px_0_var(--brand-gold)] md:mx-0">
           <Image
             src="/images/ryland-owner.jpeg"
             alt={siteConfig.owner}
@@ -20,7 +20,7 @@ export function About() {
           <p className="text-sm font-medium tracking-widest text-brand-forest uppercase">
             About the owner
           </p>
-          <h2 className="mt-2 font-serif text-3xl font-semibold tracking-tight sm:text-4xl">
+          <h2 className="mt-2 font-serif text-5xl font-extrabold sm:text-7xl">
             {siteConfig.owner}
           </h2>
           <p className="mt-4 text-muted-foreground">
