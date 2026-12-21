@@ -21,7 +21,17 @@ export function NetlifyFormDetector() {
       <input type="text" name="services" />
       <input type="text" name="estimate" />
       <input type="text" name="ai_notes" />
-      <input type="file" name="photos" multiple />
+      <input type="text" name="sms_service_consent" />
+      <input type="text" name="sms_promo_consent" />
+      <input type="text" name="sms_consent_text" />
+      <input type="text" name="sms_consent_at" />
+      <input type="text" name="photo_count" />
+      <input type="file" name="photo_1" />
+      <input type="file" name="photo_2" />
+      <input type="file" name="photo_3" />
+      <input type="file" name="photo_4" />
+      <input type="file" name="photo_5" />
+      <input type="file" name="photo_6" />
     </form>
   );
 }

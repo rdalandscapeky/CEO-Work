@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AtSign, Mail, MapPin, Phone } from "lucide-react";
 
+import { hasReviews } from "@/components/sections/reviews";
 import { siteConfig } from "@/lib/site-config";
 
 export function Footer() {
@@ -47,18 +48,26 @@ export function Footer() {
         </div>
 
         <div className="flex flex-col gap-2 text-sm">
-          <a href="#services" className="hover:text-white">
+          <Link href="/#services" className="hover:text-white">
             Services
-          </a>
-          <a href="#gallery" className="hover:text-white">
+          </Link>
+          <Link href="/#gallery" className="hover:text-white">
             Gallery
-          </a>
-          <a href="#reviews" className="hover:text-white">
-            Reviews
-          </a>
-          <a href="#quote" className="hover:text-white">
+          </Link>
+          {hasReviews && (
+            <Link href="/#reviews" className="hover:text-white">
+              Reviews
+            </Link>
+          )}
+          <Link href="/#quote" className="hover:text-white">
             Get a Free Quote
-          </a>
+          </Link>
+          <Link href="/privacy" className="hover:text-white">
+            Privacy Policy
+          </Link>
+          <Link href="/terms" className="hover:text-white">
+            Terms and Conditions
+          </Link>
         </div>
       </div>
 

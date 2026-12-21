@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Link from "next/link";
 import { ImagePlus, Loader2, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -11,7 +12,16 @@ import { Label } from "@/components/ui/label";
 import { BorderBeam } from "@/components/magicui/border-beam";
 import { AnimatedShinyText } from "@/components/magicui/animated-shiny-text";
 import { services } from "@/lib/site-config";
+import {
+  OFFER_PROMO_TEXTS,
+  PROMO_CONSENT_TEXT,
+  SERVICE_CONSENT_TEXT,
+} from "@/lib/sms-consent";
 import type { QuoteEstimate } from "@/lib/pricing";
+
+// Netlify rejects a whole submission over 8 MB; this leaves room for the text
+// fields and encoding overhead.
+const MAX_FORM_PHOTO_BYTES = 7.5 * 1024 * 1024;
 
 interface ApiResponse {
   estimate?: QuoteEstimate;
@@ -25,6 +35,8 @@ export function QuoteTool() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [serviceTexts, setServiceTexts] = useState(false);
+  const [promoTexts, setPromoTexts] = useState(false);
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ApiResponse | null>(null);
@@ -61,7 +73,12 @@ export function QuoteTool() {
       setError("Enter your name and a phone number or email.");
       return;
     }
+    if ((serviceTexts || promoTexts) && !phone.trim()) {
+      setError("Enter a phone number to get text messages, or uncheck the box.");
+      return;
+    }
 
+    const consentAt = new Date().toISOString();
     setStatus("loading");
     setResult(null);
 
@@ -82,7 +99,7 @@ export function QuoteTool() {
       }
       setResult(data);
       setStatus("idle");
-      void submitToNetlifyForms(data);
+      void submitToNetlifyForms(data, consentAt);
     } catch {
       setError("Network error — please try again or call us directly.");
       setStatus("error");
@@ -92,23 +109,52 @@ export function QuoteTool() {
   // Netlify Forms only accepts submissions that match a form it detected in
   // the static HTML at build time (see NetlifyFormDetector) — this is a
   // separate request from /api/quote, which just runs the AI analysis.
-  async function submitToNetlifyForms(data: ApiResponse) {
+  async function submitToNetlifyForms(data: ApiResponse, consentAt: string) {
     const netlifyData = new FormData();
     netlifyData.append("form-name", "quote-request");
     netlifyData.append("name", name);
     netlifyData.append("email", email);
     netlifyData.append("phone", phone);
     netlifyData.append("services", selectedServices.join(", "));
+    // Proof of opt-in: each choice, the exact wording shown, and when.
+    netlifyData.append("sms_service_consent", serviceTexts ? "Yes" : "No");
+    netlifyData.append("sms_promo_consent", promoTexts ? "Yes" : "No");
+    if (serviceTexts || promoTexts) {
+      netlifyData.append(
+        "sms_consent_text",
+        [
+          serviceTexts && SERVICE_CONSENT_TEXT,
+          promoTexts && PROMO_CONSENT_TEXT,
+        ]
+          .filter(Boolean)
+          .join(" | "),
+      );
+      netlifyData.append("sms_consent_at", consentAt);
+    }
     if (data.estimate) {
       netlifyData.append(
         "estimate",
         `$${data.estimate.low}–$${data.estimate.high}`,
       );
     }
-    files.forEach((file) => netlifyData.append("photos", file));
+    // Netlify keeps one file per field. Photos that would push the request over
+    // the limit are left out so the lead and consent record still arrive.
+    let photoBytes = 0;
+    let attached = 0;
+    for (const file of files) {
+      if (photoBytes + file.size > MAX_FORM_PHOTO_BYTES) continue;
+      photoBytes += file.size;
+      netlifyData.append(`photo_${++attached}`, file);
+    }
+    netlifyData.append("photo_count", `${attached} of ${files.length} attached`);
 
     try {
-      await fetch("/", { method: "POST", body: netlifyData });
+      // Must target the static form file: on this Next.js runtime a POST to "/"
+      // never reaches Netlify Forms.
+      await fetch("/form-definitions.html", {
+        method: "POST",
+        body: netlifyData,
+      });
     } catch {
       // Lead was already captured by /api/quote's response to the user;
       // losing the Netlify Forms copy isn't worth failing the request over.
@@ -217,6 +263,37 @@ export function QuoteTool() {
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                   />
+                </div>
+                <div className="flex flex-col gap-3 sm:col-span-2">
+                  <label className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
+                    <Checkbox
+                      className="mt-0.5"
+                      checked={serviceTexts}
+                      onCheckedChange={(v) => setServiceTexts(v === true)}
+                    />
+                    <span>{SERVICE_CONSENT_TEXT} (Optional)</span>
+                  </label>
+                  {OFFER_PROMO_TEXTS && (
+                    <label className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
+                      <Checkbox
+                        className="mt-0.5"
+                        checked={promoTexts}
+                        onCheckedChange={(v) => setPromoTexts(v === true)}
+                      />
+                      <span>{PROMO_CONSENT_TEXT} (Optional)</span>
+                    </label>
+                  )}
+                  <p className="text-xs text-muted-foreground">
+                    See our{" "}
+                    <Link href="/privacy" className="underline">
+                      Privacy Policy
+                    </Link>{" "}
+                    and{" "}
+                    <Link href="/terms" className="underline">
+                      Terms and Conditions
+                    </Link>
+                    .
+                  </p>
                 </div>
                 <div className="flex flex-col gap-2 sm:col-span-2">
                   <Label htmlFor="quote-email">Email</Label>
