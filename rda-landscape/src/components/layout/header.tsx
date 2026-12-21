@@ -5,14 +5,15 @@ import Link from "next/link";
 import { Menu, Phone, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { hasReviews } from "@/components/sections/reviews";
 import { siteConfig } from "@/lib/site-config";
 
 const navLinks = [
-  { href: "#services", label: "Services" },
-  { href: "#gallery", label: "Gallery" },
-  { href: "#about", label: "About" },
-  { href: "#reviews", label: "Reviews" },
-  { href: "#faq", label: "FAQ" },
+  { href: "/#services", label: "Services" },
+  { href: "/#gallery", label: "Gallery" },
+  { href: "/#about", label: "About" },
+  ...(hasReviews ? [{ href: "/#reviews", label: "Reviews" }] : []),
+  { href: "/#faq", label: "FAQ" },
 ];
 
 export function Header() {
@@ -49,7 +50,7 @@ export function Header() {
             {siteConfig.phone}
           </a>
           <Button asChild className="bg-brand-gold text-brand-ink hover:bg-brand-gold-light">
-            <a href="#quote">Get a Free Quote</a>
+            <Link href="/#quote">Get a Free Quote</Link>
           </Button>
         </div>
 
@@ -88,7 +89,7 @@ export function Header() {
               className="bg-brand-gold text-brand-ink hover:bg-brand-gold-light"
               onClick={() => setOpen(false)}
             >
-              <a href="#quote">Get a Free Quote</a>
+              <Link href="/#quote">Get a Free Quote</Link>
             </Button>
           </nav>
         </div>
