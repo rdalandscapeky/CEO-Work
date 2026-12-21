@@ -9,9 +9,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { BorderBeam } from "@/components/magicui/border-beam";
-import { AnimatedShinyText } from "@/components/magicui/animated-shiny-text";
-import { services } from "@/lib/site-config";
+import { Textarea } from "@/components/ui/textarea";
+import { compressImage } from "@/lib/compress-image";
+import { PRICING_CONFIRMED } from "@/lib/pricing";
+import { services, siteConfig } from "@/lib/site-config";
 import {
   OFFER_PROMO_TEXTS,
   PROMO_CONSENT_TEXT,
@@ -26,11 +27,14 @@ const MAX_FORM_PHOTO_BYTES = 7.5 * 1024 * 1024;
 interface ApiResponse {
   estimate?: QuoteEstimate;
   disclaimer?: string;
-  error?: string;
 }
 
-export function QuoteTool() {
-  const [selectedServices, setSelectedServices] = useState<string[]>([]);
+export function QuoteTool({ initialService }: { initialService?: string }) {
+  const [selectedServices, setSelectedServices] = useState<string[]>(
+    initialService ? [initialService] : [],
+  );
+  const [details, setDetails] = useState("");
+  const [sent, setSent] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -41,6 +45,7 @@ export function QuoteTool() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ApiResponse | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const botRef = useRef<HTMLInputElement>(null);
 
   function toggleService(slug: string) {
     setSelectedServices((prev) =>
@@ -65,11 +70,7 @@ export function QuoteTool() {
       setError("Select at least one service.");
       return;
     }
-    if (files.length === 0) {
-      setError("Upload at least one photo of your yard.");
-      return;
-    }
-    if (!name || (!email && !phone)) {
+    if (!name.trim() || (!email.trim() && !phone.trim())) {
       setError("Enter your name and a phone number or email.");
       return;
     }
@@ -82,40 +83,50 @@ export function QuoteTool() {
     setStatus("loading");
     setResult(null);
 
+    try {
+      const photos = await Promise.all(files.map((file) => compressImage(file)));
+      // Save the request first: a failed estimate must never lose the lead.
+      await saveLead(photos, consentAt);
+    } catch {
+      setError(`Your request didn't send. Please call or text ${siteConfig.phone}.`);
+      setStatus("error");
+      return;
+    }
+
+    setSent(true);
+    setStatus("idle");
+    (window as { gtag?: (...args: unknown[]) => void }).gtag?.("event", "generate_lead");
+    if (PRICING_CONFIRMED && files.length > 0) void loadEstimate();
+  }
+
+  async function loadEstimate() {
     const formData = new FormData();
     formData.append("services", JSON.stringify(selectedServices));
     formData.append("name", name);
     formData.append("email", email);
     formData.append("phone", phone);
-    files.forEach((file) => formData.append("images", file));
-
     try {
+      // Smaller copies keep the request under the server's upload limit.
+      const small = await Promise.all(files.map((file) => compressImage(file, 1200)));
+      small.forEach((file) => formData.append("images", file));
       const res = await fetch("/api/quote", { method: "POST", body: formData });
-      const data: ApiResponse = await res.json();
-      if (!res.ok) {
-        setError(data.error ?? "Something went wrong. Please try again.");
-        setStatus("error");
-        return;
-      }
-      setResult(data);
-      setStatus("idle");
-      void submitToNetlifyForms(data, consentAt);
+      if (res.ok) setResult(await res.json());
     } catch {
-      setError("Network error — please try again or call us directly.");
-      setStatus("error");
+      // The request is already saved; the estimate is a bonus.
     }
   }
 
-  // Netlify Forms only accepts submissions that match a form it detected in
-  // the static HTML at build time (see NetlifyFormDetector) — this is a
-  // separate request from /api/quote, which just runs the AI analysis.
-  async function submitToNetlifyForms(data: ApiResponse, consentAt: string) {
+  // Netlify Forms only accepts fields declared in the static form file
+  // (public/form-definitions.html), and only when posted to that file.
+  async function saveLead(photos: File[], consentAt: string) {
     const netlifyData = new FormData();
     netlifyData.append("form-name", "quote-request");
+    netlifyData.append("bot-field", botRef.current?.value ?? "");
     netlifyData.append("name", name);
     netlifyData.append("email", email);
     netlifyData.append("phone", phone);
     netlifyData.append("services", selectedServices.join(", "));
+    netlifyData.append("details", details);
     // Proof of opt-in: each choice, the exact wording shown, and when.
     netlifyData.append("sms_service_consent", serviceTexts ? "Yes" : "No");
     netlifyData.append("sms_promo_consent", promoTexts ? "Yes" : "No");
@@ -131,55 +142,49 @@ export function QuoteTool() {
       );
       netlifyData.append("sms_consent_at", consentAt);
     }
-    if (data.estimate) {
-      netlifyData.append(
-        "estimate",
-        `$${data.estimate.low}–$${data.estimate.high}`,
-      );
-    }
     // Netlify keeps one file per field. Photos that would push the request over
     // the limit are left out so the lead and consent record still arrive.
     let photoBytes = 0;
     let attached = 0;
-    for (const file of files) {
+    for (const file of photos) {
       if (photoBytes + file.size > MAX_FORM_PHOTO_BYTES) continue;
       photoBytes += file.size;
       netlifyData.append(`photo_${++attached}`, file);
     }
     netlifyData.append("photo_count", `${attached} of ${files.length} attached`);
 
-    try {
-      // Must target the static form file: on this Next.js runtime a POST to "/"
-      // never reaches Netlify Forms.
-      await fetch("/form-definitions.html", {
-        method: "POST",
-        body: netlifyData,
-      });
-    } catch {
-      // Lead was already captured by /api/quote's response to the user;
-      // losing the Netlify Forms copy isn't worth failing the request over.
-    }
+    const res = await fetch("/form-definitions.html", { method: "POST", body: netlifyData });
+    if (!res.ok) throw new Error(`Form post failed: ${res.status}`);
   }
 
   return (
-    <section id="quote" className="bg-muted/40 px-6 py-24">
+    <section id="quote" className="bg-brand-ink/5 px-4 py-20 sm:px-6">
       <div className="mx-auto max-w-2xl">
         <div className="mx-auto mb-10 max-w-2xl text-center">
           <h2 className="font-serif text-3xl font-semibold tracking-tight sm:text-4xl">
-            Get an instant quote
+            Get your free quote
           </h2>
           <p className="mt-3 text-muted-foreground">
-            Upload a few photos, pick your services, and get a price range in
-            minutes.
+            Pick what you need and leave your number. Photos are optional and
+            help us price it.
           </p>
         </div>
 
         <Card className="relative overflow-hidden">
-          {status === "loading" && <BorderBeam size={80} duration={4} />}
           <CardContent>
-            <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+            {sent ? (
+              <div role="status" className="py-6 text-center">
+                <p className="font-serif text-2xl font-semibold">Request sent. Thank you.</p>
+                <p className="mt-3 text-muted-foreground">
+                  We’ll contact you about your quote. Need it sooner? Call or text{" "}
+                  <a href={siteConfig.phoneHref} className="underline">{siteConfig.phone}</a>.
+                </p>
+              </div>
+            ) : (
+            <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
               {/* Honeypot — hidden from real users, bots tend to fill every field */}
               <input
+                ref={botRef}
                 type="text"
                 name="bot-field"
                 tabIndex={-1}
@@ -188,13 +193,13 @@ export function QuoteTool() {
                 aria-hidden="true"
               />
 
-              <div className="flex flex-col gap-3">
-                <Label>Which services do you need?</Label>
-                <div className="flex flex-col gap-2">
+              <fieldset className="flex flex-col gap-3">
+                <legend className="mb-3 text-sm font-medium">Which services do you need?</legend>
+                <div className="grid grid-cols-2 gap-x-3">
                   {services.map((service) => (
                     <label
                       key={service.slug}
-                      className="flex items-center gap-2 text-sm"
+                      className="flex min-h-11 items-center gap-2 text-sm"
                     >
                       <Checkbox
                         checked={selectedServices.includes(service.slug)}
@@ -204,14 +209,14 @@ export function QuoteTool() {
                     </label>
                   ))}
                 </div>
-              </div>
+              </fieldset>
 
               <div className="flex flex-col gap-3">
-                <Label>Photos of your yard, beds, lawn, or driveway</Label>
+                <p className="text-sm font-medium">Photos (optional)</p>
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-background py-8 text-sm text-muted-foreground hover:border-brand-forest hover:text-brand-forest"
+                  className="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-background py-5 text-sm text-muted-foreground hover:border-brand-forest hover:text-brand-forest"
                 >
                   <ImagePlus className="size-6" />
                   Add photos (up to 6)
@@ -250,6 +255,8 @@ export function QuoteTool() {
                   <Label htmlFor="quote-name">Name</Label>
                   <Input
                     id="quote-name"
+                    autoComplete="name"
+                    className="h-11"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     required
@@ -259,10 +266,27 @@ export function QuoteTool() {
                   <Label htmlFor="quote-phone">Phone</Label>
                   <Input
                     id="quote-phone"
+                    autoComplete="tel"
+                    className="h-11"
                     type="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                   />
+                </div>
+                <div className="flex flex-col gap-2 sm:col-span-2">
+                  <Label htmlFor="quote-email">Email (if you’d rather not give a phone)</Label>
+                  <Input
+                    id="quote-email"
+                    autoComplete="email"
+                    className="h-11"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
+                </div>
+                <div className="flex flex-col gap-2 sm:col-span-2">
+                  <Label htmlFor="quote-details">Address or details (optional)</Label>
+                  <Textarea id="quote-details" value={details} onChange={(e) => setDetails(e.target.value)} />
                 </div>
                 <div className="flex flex-col gap-3 sm:col-span-2">
                   <label className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
@@ -295,41 +319,28 @@ export function QuoteTool() {
                     .
                   </p>
                 </div>
-                <div className="flex flex-col gap-2 sm:col-span-2">
-                  <Label htmlFor="quote-email">Email</Label>
-                  <Input
-                    id="quote-email"
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                  />
-                </div>
               </div>
 
-              {error && <p className="text-sm text-destructive">{error}</p>}
+              {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
 
               <Button
                 type="submit"
                 size="lg"
                 disabled={status === "loading"}
-                className="bg-brand-forest hover:bg-brand-forest-light"
+                className="h-12 bg-brand-forest hover:bg-brand-forest-light"
               >
                 {status === "loading" ? (
                   <>
                     <Loader2 className="size-4 animate-spin" />
-                    Analyzing...
+                    Sending...
                   </>
                 ) : (
-                  "Get my instant quote"
+                  "Send my free quote request"
                 )}
               </Button>
 
-              {status === "loading" && (
-                <AnimatedShinyText className="text-center text-sm">
-                  AI is analyzing your yard...
-                </AnimatedShinyText>
-              )}
             </form>
+            )}
 
             {result?.estimate && (
               <div className="mt-8 border-t pt-6">

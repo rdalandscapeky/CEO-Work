@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { siteConfig } from "@/lib/site-config";
+import { services, siteConfig } from "@/lib/site-config";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
@@ -9,6 +9,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 1,
     },
+    ...services.map(({ slug }) => ({
+      url: `${siteConfig.siteUrl}/services/${slug}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+    })),
     ...["/privacy", "/terms"].map((path) => ({
       url: `${siteConfig.siteUrl}${path}`,
       lastModified: new Date("2026-12-21"),

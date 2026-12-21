@@ -1,150 +1,64 @@
-"use client";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 
-import { useState } from "react";
-import {
-  AppWindow,
-  ChevronDown,
-  Droplets,
-  Flower2,
-  Snowflake,
-  Sprout,
-  Trash2,
-} from "lucide-react";
-
+import { serviceIcons } from "@/components/service-icons";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { OrbitingCircles } from "@/components/magicui/orbiting-circles";
-import { cn } from "@/lib/utils";
+import { serviceImage } from "@/lib/service-images";
 import { services } from "@/lib/site-config";
-
-const icons = {
-  landscaping: Flower2,
-  "lawn-maintenance": Sprout,
-  "snow-removal": Snowflake,
-  "junk-removal": Trash2,
-  "pressure-washing": Droplets,
-  "window-cleaning": AppWindow,
-};
-
-const orbitColors = ["text-brand-forest", "text-brand-sage", "text-brand-gold"];
-
-function isSnowSeason() {
-  const month = new Date().getMonth() + 1;
-  return ([11, 12, 1, 2, 3] as number[]).includes(month);
-}
+import { cn } from "@/lib/utils";
 
 export function Services() {
-  const [expanded, setExpanded] = useState<string | null>(null);
-  const snowSeason = isSnowSeason();
+  // Decided at build time, so it flips on the first deploy of the season.
+  const month = new Date().getMonth() + 1;
+  const snowSeason = [11, 12, 1, 2, 3].includes(month);
+  const ordered = [...services].sort((a, b) =>
+    snowSeason ? Number(b.slug === "snow-removal") - Number(a.slug === "snow-removal") : 0,
+  );
 
   return (
-    <section id="services" className="bg-background px-6 py-24">
+    <section id="services" className="bg-background px-6 py-20">
       <div className="mx-auto max-w-6xl">
-        <div className="relative mx-auto mb-16 flex h-40 max-w-md items-center justify-center">
-          {services.map((service, i) => {
-            const Icon = icons[service.slug];
+        <div className="mx-auto mb-10 max-w-2xl text-center">
+          <h2 className="font-serif text-3xl font-semibold tracking-tight sm:text-4xl">What we do</h2>
+          <p className="mt-3 text-muted-foreground">One crew, every job your property needs.</p>
+        </div>
+        <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {ordered.map((service) => {
+            const Icon = serviceIcons[service.slug];
+            const image = serviceImage(service.slug);
+            const highlight = snowSeason && service.slug === "snow-removal";
             return (
-              <OrbitingCircles
-                key={service.slug}
-                radius={70}
-                duration={22}
-                delay={(22 / services.length) * i}
-              >
-                <Icon className={cn("size-6", orbitColors[i % orbitColors.length])} />
-              </OrbitingCircles>
-            );
-          })}
-          <div className="flex size-16 items-center justify-center rounded-full bg-brand-ink font-serif text-lg font-semibold text-white">
-            RDA
-          </div>
-        </div>
-
-        <div className="mx-auto mb-12 max-w-2xl text-center">
-          <h2 className="font-serif text-3xl font-semibold tracking-tight sm:text-4xl">
-            What we do
-          </h2>
-          <p className="mt-3 text-muted-foreground">
-            One crew, every job your property needs.
-          </p>
-        </div>
-
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {services
-            .slice()
-            .sort((a, b) => {
-              if (!snowSeason) return 0;
-              if (a.slug === "snow-removal") return -1;
-              if (b.slug === "snow-removal") return 1;
-              return 0;
-            })
-            .map((service) => {
-              const Icon = icons[service.slug];
-              const isOpen = expanded === service.slug;
-              const isSeasonalHighlight =
-                snowSeason && service.slug === "snow-removal";
-
-              return (
-                <Card
-                  key={service.slug}
+              <li key={service.slug}>
+                <Link
+                  href={`/services/${service.slug}`}
                   className={cn(
-                    "flex flex-col transition-shadow",
-                    isSeasonalHighlight &&
-                      "border-brand-gold shadow-[0_0_0_1px_var(--brand-gold)]",
+                    "group flex h-full flex-col gap-3 rounded-xl border bg-card p-6 transition-shadow hover:shadow-md",
+                    highlight && "border-brand-gold shadow-[0_0_0_1px_var(--brand-gold)]",
                   )}
                 >
-                  <CardHeader>
-                    <div className="flex items-center justify-between">
-                      <div className="flex size-11 items-center justify-center rounded-lg bg-brand-forest/10 text-brand-forest">
-                        <Icon className="size-5" />
-                      </div>
-                      {isSeasonalHighlight && (
-                        <Badge className="bg-brand-gold text-brand-ink">
-                          Book now — winter is here
-                        </Badge>
-                      )}
-                    </div>
-                    <CardTitle className="pt-2 text-xl">
-                      {service.name}
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="flex flex-1 flex-col">
-                    <p className="text-muted-foreground">{service.summary}</p>
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setExpanded(isOpen ? null : service.slug)
-                      }
-                      className="mt-4 flex items-center gap-1 text-sm font-medium text-brand-forest hover:underline"
-                      aria-expanded={isOpen}
-                    >
-                      {isOpen ? "Hide offerings" : "View offerings"}
-                      <ChevronDown
-                        className={cn(
-                          "size-4 transition-transform",
-                          isOpen && "rotate-180",
-                        )}
-                      />
-                    </button>
-
-                    {isOpen && (
-                      <ul className="mt-4 flex flex-col gap-2 border-t pt-4 text-sm">
-                        {service.offerings.map((offering) => (
-                          <li
-                            key={offering}
-                            className="flex items-start gap-2 text-foreground/80"
-                          >
-                            <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-brand-gold" />
-                            {offering}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </CardContent>
-                </Card>
-              );
-            })}
-        </div>
+                  {image && (
+                    <span className="relative block aspect-3/2 overflow-hidden rounded-lg">
+                      <Image src={image} alt="" fill sizes="(min-width: 1024px) 340px, (min-width: 768px) 45vw, 90vw" className="object-cover" />
+                    </span>
+                  )}
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="flex size-11 items-center justify-center rounded-lg bg-brand-forest/10 text-brand-forest">
+                      <Icon aria-hidden className="size-5" />
+                    </span>
+                    {highlight && <Badge className="bg-brand-gold text-brand-ink">Book now — winter is here</Badge>}
+                  </span>
+                  <h3 className="text-xl font-semibold">{service.name}</h3>
+                  <p className="flex-1 text-muted-foreground">{service.summary}</p>
+                  <span className="flex items-center gap-1 text-sm font-medium text-brand-forest">
+                    {service.name} details
+                    <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-1" />
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </section>
   );

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { LegalPage, LegalSection } from "@/components/layout/legal-page";
+import { PRICING_CONFIRMED } from "@/lib/pricing";
 import { siteConfig } from "@/lib/site-config";
 import { OFFER_PROMO_TEXTS } from "@/lib/sms-consent";
 
@@ -24,9 +25,10 @@ export default function TermsPage() {
 
       <LegalSection title="Quotes and estimates">
         <p>
-          Instant quotes are estimates based only on the photos and services you
-          submit. They are not a final price or a binding offer. We confirm the
-          final price on-site before any work begins.
+          {PRICING_CONFIRMED
+            ? "Instant quotes are estimates based only on the photos and services you submit. They are not a final price or a binding offer."
+            : "Sending a quote request does not commit you to anything."}{" "}
+          We confirm the final price on-site before any work begins.
         </p>
       </LegalSection>
 

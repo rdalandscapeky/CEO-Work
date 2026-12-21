@@ -12,10 +12,10 @@ export default function Home() {
       <Hero />
       <Services />
       <Gallery />
+      <QuoteTool />
       <About />
       <Reviews />
       <FAQ />
-      <QuoteTool />
     </>
   );
 }

@@ -4,6 +4,7 @@ import "./globals.css";
 
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
+import { MobileCta } from "@/components/layout/mobile-cta";
 import { Analytics } from "@/components/analytics";
 import { LocalBusinessSchema } from "@/components/local-business-schema";
 import { NetlifyFormDetector } from "@/components/netlify-form-detector";
@@ -24,8 +25,8 @@ const playfairDisplay = Playfair_Display({
   subsets: ["latin"],
 });
 
-const title = `${siteConfig.name} | ${siteConfig.tagline} in ${siteConfig.serviceArea}`;
-const description = `${siteConfig.name} provides landscaping, lawn maintenance, and snow removal services in ${siteConfig.serviceArea}. Get a free instant quote.`;
+const title = `Lawn Care & Landscaping in Louisville, KY | ${siteConfig.name}`;
+const description = `Lawn care, landscaping, snow removal, junk removal, pressure and window washing in Louisville. Free estimates. Call or text ${siteConfig.phone}.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.siteUrl),
@@ -54,14 +55,19 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${geistSans.variable} ${geistMono.variable} ${playfairDisplay.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col pb-14 md:pb-0">
+        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[60] focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-brand-ink">
+          Skip to content
+        </a>
         <LocalBusinessSchema />
         <NetlifyFormDetector />
         <Header />
-        <main className="flex flex-1 flex-col">{children}</main>
+        <main id="main" className="flex flex-1 flex-col">{children}</main>
         <Footer />
+        <MobileCta />
         <Analytics />
       </body>
     </html>

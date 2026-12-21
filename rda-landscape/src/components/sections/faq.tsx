@@ -1,60 +1,37 @@
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import { siteConfig } from "@/lib/site-config";
+import { ChevronDown } from "lucide-react";
 
-const faqs = [
-  {
-    question: "What areas do you serve?",
-    answer: `We serve ${siteConfig.serviceArea}. If you're just outside that area, reach out — we may still be able to help.`,
-  },
-  {
-    question: "How do I get a quote?",
-    answer: `Just reach out — call or text us at ${siteConfig.phone} and we'll get you taken care of.`,
-  },
-  {
-    question: "Are you licensed and insured?",
-    answer:
-      "Yes. RDA Landscape is a licensed LLC and we carry liability insurance, so you're covered on every job we do.",
-  },
-  {
-    question: "Do you require a contract for lawn maintenance or snow removal?",
-    answer:
-      "No — we don't require a contract for anything. Book what you need, when you need it.",
-  },
-  {
-    question: "What payment methods do you accept?",
-    answer: "We accept cash, check, and online payment.",
-  },
-  {
-    question: "Do you offer free estimates?",
-    answer: "Yes, we offer free estimates.",
-  },
-];
+import { JsonLd } from "@/components/json-ld";
+import { faqs } from "@/lib/faqs";
 
 export function FAQ() {
   return (
-    <section id="faq" className="bg-background px-6 py-24">
+    <section id="faq" className="bg-muted/40 px-6 py-20">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: faqs.map((f) => ({
+            "@type": "Question",
+            name: f.question,
+            acceptedAnswer: { "@type": "Answer", text: f.answer },
+          })),
+        }}
+      />
       <div className="mx-auto max-w-3xl">
-        <div className="mx-auto mb-10 max-w-2xl text-center">
-          <h2 className="font-serif text-3xl font-semibold tracking-tight sm:text-4xl">
-            Frequently asked questions
-          </h2>
-        </div>
-
-        <Accordion type="single" collapsible>
+        <h2 className="mb-8 text-center font-serif text-3xl font-semibold tracking-tight sm:text-4xl">
+          Frequently asked questions
+        </h2>
+        <div className="divide-y divide-border border-y border-border">
           {faqs.map((faq) => (
-            <AccordionItem key={faq.question} value={faq.question}>
-              <AccordionTrigger>{faq.question}</AccordionTrigger>
-              <AccordionContent className="text-muted-foreground">
-                {faq.answer}
-              </AccordionContent>
-            </AccordionItem>
+            <details key={faq.question} className="group">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-4 font-medium [&::-webkit-details-marker]:hidden">
+                {faq.question}
+                <ChevronDown aria-hidden className="size-4 shrink-0 transition-transform group-open:rotate-180" />
+              </summary>
+              <p className="pb-4 text-muted-foreground">{faq.answer}</p>
+            </details>
           ))}
-        </Accordion>
+        </div>
       </div>
     </section>
   );

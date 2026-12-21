@@ -12,7 +12,7 @@ export function About() {
             alt={siteConfig.owner}
             fill
             className="object-cover object-top"
-            priority
+            sizes="(min-width: 768px) 448px, 90vw"
           />
         </div>
 

@@ -8,6 +8,7 @@ export const siteConfig = {
   state: "KY",
   phone: "(502) 881-2021",
   phoneHref: "tel:+15028812021",
+  smsHref: "sms:+15028812021",
   email: "ryland.adams@icloud.com",
   instagramHandle: "@rda_landscape",
   instagramUrl: "https://www.instagram.com/rda_landscape/",

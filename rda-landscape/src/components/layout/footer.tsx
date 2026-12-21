@@ -2,7 +2,8 @@ import Link from "next/link";
 import { AtSign, Mail, MapPin, Phone } from "lucide-react";
 
 import { hasReviews } from "@/components/sections/reviews";
-import { siteConfig } from "@/lib/site-config";
+import { serviceImage } from "@/lib/service-images";
+import { services, siteConfig } from "@/lib/site-config";
 
 export function Footer() {
   return (
@@ -71,11 +72,16 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-white/10 px-4 py-6 text-center text-xs text-white/50 sm:px-6">
+      <div className="border-t border-white/10 px-4 py-6 text-center text-xs text-white/60 sm:px-6">
         <p>
           &copy; {new Date().getFullYear()} {siteConfig.legalName}. All
           rights reserved.
         </p>
+        {services.some((s) => serviceImage(s.slug)) && (
+          <p className="mt-1">
+            Service illustrations are AI-generated and do not show our completed work.
+          </p>
+        )}
         <p className="mt-1">
           <Link href="/" className="hover:text-white/80">
             {siteConfig.domain}

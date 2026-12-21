@@ -61,6 +61,7 @@ export function Gallery() {
                       src={item.before}
                       alt={`Before — ${item.caption}`}
                       fill
+                      sizes="(min-width: 1024px) 190px, (min-width: 640px) 25vw, 45vw"
                       className="object-cover"
                     />
                   </div>
@@ -69,6 +70,7 @@ export function Gallery() {
                       src={item.after}
                       alt={`After — ${item.caption}`}
                       fill
+                      sizes="(min-width: 1024px) 190px, (min-width: 640px) 25vw, 45vw"
                       className="object-cover"
                     />
                   </div>
