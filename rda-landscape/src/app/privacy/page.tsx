@@ -69,15 +69,14 @@ export default function PrivacyPage() {
         </p>
         <p>
           <strong>
-            We do not sell or share your mobile number, text message opt-in, or
-            consent with third parties or affiliates for their marketing or
-            promotional purposes.
+            We do not sell or share your SMS opt-in data or personal information
+            with third parties for marketing purposes.
           </strong>{" "}
-          We share them only with the providers that deliver our messages, and
-          only for that purpose.
+          This includes your mobile number and consent, which we share only with
+          the providers that deliver our messages, and only for that purpose.
         </p>
         <p>
-          See our <Link href="/terms#text-messages">text message terms</Link>.
+          See our <Link href="/terms#text-messages">SMS Terms</Link>.
         </p>
       </LegalSection>
 
