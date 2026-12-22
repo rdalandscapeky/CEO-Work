@@ -323,7 +323,7 @@ export function QuoteTool({
                     </Link>{" "}
                     and{" "}
                     <Link href="/terms" className="underline">
-                      Terms and Conditions
+                      Terms &amp; Conditions
                     </Link>
                     .
                   </p>

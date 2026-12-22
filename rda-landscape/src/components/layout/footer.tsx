@@ -70,7 +70,7 @@ export function Footer() {
             Privacy Policy
           </Link>
           <Link href="/terms" className="hover:text-white">
-            Terms and Conditions
+            Terms &amp; Conditions
           </Link>
         </div>
       </div>

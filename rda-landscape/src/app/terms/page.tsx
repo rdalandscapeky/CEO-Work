@@ -7,14 +7,14 @@ import { siteConfig } from "@/lib/site-config";
 import { OFFER_PROMO_TEXTS } from "@/lib/sms-consent";
 
 export const metadata: Metadata = {
-  title: `Terms and Conditions | ${siteConfig.name}`,
+  title: `Terms & Conditions | ${siteConfig.name}`,
   description: `Website and text message terms for ${siteConfig.legalName}.`,
   alternates: { canonical: "/terms" },
 };
 
 export default function TermsPage() {
   return (
-    <LegalPage title="Terms and Conditions" updated="December 21, 2026">
+    <LegalPage title="Terms & Conditions" updated="December 21, 2026">
       <LegalSection title="About these terms">
         <p>
           These terms apply to {siteConfig.domain} and to text messages from{" "}
@@ -32,7 +32,7 @@ export default function TermsPage() {
         </p>
       </LegalSection>
 
-      <LegalSection id="text-messages" title="Text message terms">
+      <LegalSection id="text-messages" title="SMS Terms">
         <ul>
           <li>
             <strong>Program:</strong> {siteConfig.name} text messages.
